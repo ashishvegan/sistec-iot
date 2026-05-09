@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="flex justify-center mt-40">
+<div class="bg-white p-8 shadow w-80">
+
+<h2 class="text-2xl mb-4 text-center">Register</h2>
+
+<input id="name" placeholder="Name" class="border p-2 w-full mb-3">
+<input id="email" placeholder="Email" class="border p-2 w-full mb-3">
+<input id="password" type="password" placeholder="Password" class="border p-2 w-full mb-3">
+
+<button onclick="register()" class="bg-green-500 text-white w-full p-2">
+Register
+</button>
+
+</div>
+</div>
+
+<script>
+
+function register(){
+
+fetch("/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:name.value,
+email:email.value,
+password:password.value
+})
+})
+.then(r=>r.text())
+.then(()=>{
+alert("Registered")
+location="index.html"
+})
+
+}
+
+</script>
+
+</body>
+</html>

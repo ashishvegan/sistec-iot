@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SISTec IoT Application 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="bg-blue-600 text-white p-4 flex justify-between">
+<div>SISTec IoT Application 2026</div>
+<div id="user"></div>
+</div>
+
+<div class="p-6">
+
+<!-- Section 1 -->
+
+<div class="grid grid-cols-2 gap-4">
+
+<div class="bg-white p-6 shadow text-center">
+<div class="text-xl">Temperature</div>
+<div id="temp" class="text-4xl mt-2">--</div>
+<div id="tempTime"></div>
+</div>
+
+<div class="bg-white p-6 shadow text-center">
+<div class="text-xl">Humidity</div>
+<div id="hum" class="text-4xl mt-2">--</div>
+<div id="humTime"></div>
+</div>
+
+</div>
+
+<!-- Section 2 -->
+
+<div class="bg-white p-6 shadow mt-6">
+
+<h2 class="text-xl mb-3">LCD Display Text</h2>
+
+<input id="lcdtext" maxlength="16"
+class="border p-3 w-full mb-3 text-lg">
+
+<button onclick="sendText()" class="bg-green-500 text-white p-3">
+Submit
+</button>
+
+</div>
+
+<!-- Section 3 -->
+
+<div class="bg-white p-6 shadow mt-6">
+
+<h2 class="text-xl mb-4">Sensor Records</h2>
+
+<table class="w-full border">
+
+<thead>
+<tr class="bg-gray-200">
+<th>#</th>
+<th>Temperature</th>
+<th>Humidity</th>
+<th>Time</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+user.innerText="Welcome "+localStorage.getItem("name")
+
+function loadLatest(){
+
+fetch("/api/latest")
+.then(r=>r.json())
+.then(d=>{
+if(!d) return
+temp.innerText=d.temperature+" °C"
+hum.innerText=d.humidity+" %"
+tempTime=d.date+" "+d.time
+humTime=d.date+" "+d.time
+})
+
+}
+
+function loadTable(){
+
+fetch("/api/data")
+.then(r=>r.json())
+.then(data=>{
+
+table.innerHTML=""
+
+data.forEach((r,i)=>{
+
+table.innerHTML+=`
+<tr class="border">
+<td>${i+1}</td>
+<td>${r.temperature} °C</td>
+<td>${r.humidity} %</td>
+<td>${r.time}</td>
+<td>${r.date}</td>
+<td>
+<button onclick="del(${r.id})" class="bg-red-500 text-white px-2">
+Delete
+</button>
+</td>
+</tr>
+`
+
+})
+
+})
+
+}
+
+function del(id){
+
+fetch("/api/delete/"+id,{method:"DELETE"})
+.then(()=>loadTable())
+
+}
+
+function sendText(){
+
+fetch("/api/lcd/update",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({text:lcdtext.value})
+})
+
+alert("Saved")
+
+}
+
+loadLatest()
+loadTable()
+
+setInterval(loadLatest,5000)
+setInterval(loadTable,5000)
+
+</script>
+
+</body>
+</html>

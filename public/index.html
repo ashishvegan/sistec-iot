@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="flex justify-center mt-40">
+<div class="bg-white p-8 shadow w-80">
+
+<h2 class="text-2xl mb-4 text-center">Login</h2>
+
+<input id="email" placeholder="Email" class="border p-2 w-full mb-3">
+<input id="password" type="password" placeholder="Password" class="border p-2 w-full mb-3">
+
+<button onclick="login()" class="bg-blue-500 text-white w-full p-2">
+Login
+</button>
+
+<a href="register.html" class="text-blue-500 text-sm">Register</a>
+
+</div>
+</div>
+
+<script>
+function login(){
+
+fetch("/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+email:email.value,
+password:password.value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+if(d.status=="ok"){
+localStorage.setItem("name",d.name)
+location="dashboard.html"
+}else{
+alert("Login Failed")
+}
+})
+
+}
+</script>
+
+</body>
+</html>
